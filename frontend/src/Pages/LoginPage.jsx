@@ -1,14 +1,18 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { loginUser, signupUser } from "../api/auth.api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { saveLogin } from "../utils/auth";
 import { Mail, Lock } from "lucide-react";
 
 function LoginPage() {
 	const { register, handleSubmit, reset } = useForm();
 	const [isSignup, setIsSignup] = useState(false);
 	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState("");
+	const [searchParams] = useSearchParams();
+	const [error, setError] = useState(
+		searchParams.get("expired") ? "Your session expired. Please sign in again." : "",
+	);
 
 	const navigate = useNavigate();
 	const onSubmit = async (data) => {
@@ -33,22 +37,17 @@ function LoginPage() {
 				});
 			}
 
-			console.log("user:", user);
-
-			localStorage.setItem("user", JSON.stringify(user));
-			if (user.token) {
-				localStorage.setItem("token", user.token);
-			}
+			saveLogin(user);
 
 			reset();
-			navigate("/");
+			navigate("/dashboard");
 		} catch (err) {
 			setError(err.message);
 		} finally {
 			setLoading(false);
 		}
 	};
-``
+
 	return (
 		<div className="min-h-screen w-full relative text-gray-900 flex flex-col font-ubu">
 		{/* background image */}
@@ -133,7 +132,8 @@ function LoginPage() {
 					{/* submit button */}
 					<button
 						type="submit"
-						className="cursor-pointer rounded-md bg-violet-500 py-3 text-white hover:bg-violet-700"
+						disabled={loading}
+						className="cursor-pointer disabled:opacity-60 rounded-md bg-violet-500 py-3 text-white hover:bg-violet-700"
 					>
 						{isSignup
 							? loading
@@ -156,7 +156,11 @@ function LoginPage() {
 				<p className="mt-6 text-center text-base text-slate-700">
 					{isSignup ? "Already have an account?" : "Don't have an account?"}
 					<button
-						onClick={() => setIsSignup(!isSignup)}
+						type="button"
+						onClick={() => {
+							setIsSignup(!isSignup);
+							setError("");
+						}}
 						className="ml-1 text-black hover:text-violet-700"
 					>
 						{isSignup ? "Sign In" : "Sign Up"}

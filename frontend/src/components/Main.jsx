@@ -1,57 +1,77 @@
+import { useCallback, useEffect, useState } from "react";
 import TasksContainer from "./TasksContainer";
-import { useEffect, useState } from "react";
-import { fetchTasks, updateTasks } from "../api/tasks.api";
-import { fetchUsers } from "../api/users.api";
+import TaskFormPopup from "./TaskFormPopup";
 import Hero from "./Hero";
+import { fetchTasks, updateTask, deleteTask } from "../api/tasks.api";
+import { fetchUsers } from "../api/users.api";
+import { getUser } from "../utils/auth";
+
+const COLUMNS = [
+	{ title: "TO DO", status: "todo", color: "blue" },
+	{ title: "IN PROGRESS", status: "in_progress", color: "gray" },
+	{ title: "IN REVIEW", status: "in_review", color: "red" },
+	{ title: "COMPLETED", status: "completed", color: "lime" },
+];
 
 function Main() {
+	const user = getUser();
+	return user ? <Board user={user} /> : <Hero />;
+}
+
+function Board({ user }) {
+	const isAdmin = user.role === "admin";
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [tasks, setTasks] = useState([]);
 	const [users, setUsers] = useState([]);
+	// null = closed, {} = creating, { task } = editing that task
+	const [editor, setEditor] = useState(null);
 
-	const user = JSON.parse(localStorage.getItem("user"));
-	if (user === null) {
-		return <Hero />;
-	}
+	const reloadTasks = useCallback(async () => {
+		setTasks(await fetchTasks());
+	}, []);
 
 	useEffect(() => {
 		const loadAll = async () => {
 			try {
-				const [allTasks, clients] = await Promise.all([
+				// Only admins assign tasks, so only they need the user list.
+				const [allTasks, allUsers] = await Promise.all([
 					fetchTasks(),
-					fetchUsers(),
+					isAdmin ? fetchUsers() : [],
 				]);
-				console.log("USERS FROM API:", clients);
-
-				const visibleTasks =
-					user.role === "admin"
-						? allTasks
-						: allTasks.filter((task) => task.assignedTo?.id === user.id);
-
-				setTasks(visibleTasks);
-				setUsers(clients);
-			} catch (error) {
-				setError(error.message);
+				setTasks(allTasks);
+				setUsers(allUsers);
+			} catch (err) {
+				setError(err.message);
 			} finally {
 				setLoading(false);
 			}
 		};
-
-		if (user) loadAll();
-	}, []);
+		loadAll();
+	}, [isAdmin]);
 
 	const handleDropTask = async (taskId, newStatus) => {
-		setTasks((prevTasks) =>
-			prevTasks.map((task) =>
-				task.id === taskId ? { ...task, status: newStatus } : task,
-			),
-		);
+		const previous = tasks;
+		const task = tasks.find((t) => t.id === taskId);
+		if (!task || task.status === newStatus) return;
 
+		// Move the card right away, then undo it if the server refuses.
+		setTasks(tasks.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
 		try {
-			await updateTasks(taskId, { status: newStatus });
+			await updateTask(taskId, { status: newStatus });
 		} catch (err) {
-			console.error("Failed to persist task move:", err);
+			setTasks(previous);
+			alert(`Could not move task: ${err.message}`);
+		}
+	};
+
+	const handleDelete = async (taskId) => {
+		if (!confirm("Delete this task?")) return;
+		try {
+			await deleteTask(taskId);
+			setTasks((prev) => prev.filter((t) => t.id !== taskId));
+		} catch (err) {
+			alert(`Could not delete task: ${err.message}`);
 		}
 	};
 
@@ -60,39 +80,32 @@ function Main() {
 
 	return (
 		<div className="pb-4 flex gap-4 px-4 h-[calc(100vh-6rem)]">
-			<TasksContainer
-				title="TO DO"
-				status="todo"
-				tasks={tasks}
-				setTasks={setTasks}
-				onDropTask={handleDropTask}
-				users={users}
-				color="blue"
-			/>
-			<TasksContainer
-				title="IN PROGRESS"
-				status="in_progress"
-				tasks={tasks}
-				setTasks={setTasks}
-				onDropTask={handleDropTask}
-				color="gray"
-			/>
-			<TasksContainer
-				title="IN REVIEW"
-				status="in_review"
-				setTasks={setTasks}
-				tasks={tasks}
-				onDropTask={handleDropTask}
-				color="red"
-			/>
-			<TasksContainer
-				title="COMPLETED"
-				status="completed"
-				tasks={tasks}
-				setTasks={setTasks}
-				onDropTask={handleDropTask}
-				color="lime"
-			/>
+			{COLUMNS.map((col) => (
+				<TasksContainer
+					key={col.status}
+					{...col}
+					tasks={tasks}
+					isAdmin={isAdmin}
+					onDropTask={handleDropTask}
+					onDelete={handleDelete}
+					onEdit={(task) => setEditor({ task })}
+					onCreate={() => setEditor({})}
+				/>
+			))}
+
+			{editor && (
+				<div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
+					<TaskFormPopup
+						task={editor.task}
+						users={users}
+						onClose={() => setEditor(null)}
+						onSaved={async () => {
+							setEditor(null);
+							await reloadTasks();
+						}}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }

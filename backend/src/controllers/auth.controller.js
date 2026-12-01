@@ -1,8 +1,7 @@
 import { readDB, writeDB } from "../utils/readWriteJson.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "kanban_secret";
+import { JWT_SECRET } from "../utils/jwt.js";
 
 export const login = (req, res) => {
 	const { email, password } = req.body;
@@ -26,18 +25,24 @@ export const login = (req, res) => {
 export const signup = (req, res) => {
 	const db = readDB();
 
-	console.log("Signup request body:", req.body);
+	const { firstName, lastName, email, password, role } = req.body;
 
-	const existingUser = db.users.find((u) => u.email === req.body.email);
+	if (!firstName || !email || !password) {
+		return res.status(400).json({ message: "Name, email and password are required" });
+	}
+	const existingUser = db.users.find((u) => u.email === email);
 	if (existingUser) {
 		return res.status(400).json({ message: "User already exists" });
 	}
+	// Only known fields are stored, so a request can't inject extra properties.
 	const newUser = {
 		id: crypto.randomUUID(),
-		...req.body,
+		firstName,
+		lastName: lastName ?? "",
+		email,
+		password,
+		role: role === "admin" ? "admin" : "client",
 	};
-
-	console.log("New user object:", newUser);
 
 	db.users.push(newUser);
 	writeDB(db);

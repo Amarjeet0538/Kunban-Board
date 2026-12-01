@@ -25,3 +25,8 @@ dist-ssr
 
 backend/.env
 frontend/.env
+
+# Tool working files
+.axiomcode/
+.taste-skill/
+.~lock.*#

@@ -79,6 +79,14 @@
       "role": "client",
       "email": "admiascn@example.com",
       "password": "admin123"
+    },
+    {
+      "id": "b14fb02e-cba8-4da8-ab8a-d4f21e83161f",
+      "firstName": "Aakash",
+      "lastName": "pandit",
+      "email": "aakash@login.com",
+      "password": "aakash@login.com",
+      "role": "admin"
     }
   ],
   "tasks": [
@@ -246,7 +254,7 @@
       "id": "4bf8efa3-b3d7-467f-82d7-e052a3a1772b",
       "title": "sdfsd",
       "important": false,
-      "status": "todo",
+      "status": "in_progress",
       "assignedTo": {
         "id": "u1",
         "firstName": "Amit",
@@ -256,22 +264,6 @@
       },
       "createdBy": "{\"id\":\"u1\",\"firstName\":\"Amit\",\"lastName\":\"Sharma\",\"email\":\"admin@example.com\",\"role\":\"admin\",\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1MSIsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJpYXQiOjE3Njg2NDY5MzgsImV4cCI6MTc2OTI1MTczOH0.FQfFEzFxwec4FKZux3qJCwiVRUmK46bRZiDGrOG96_8\"}",
       "description": "dsfsd",
-      "startTime": "2026-01-18T06:59:42.849Z"
-    },
-    {
-      "id": "d185ccd9-60bd-47cd-bc62-74f2d40c3462",
-      "title": "hgu",
-      "important": false,
-      "status": "in_progress",
-      "assignedTo": {
-        "id": "u1",
-        "firstName": "Amit",
-        "lastName": "Sharma",
-        "email": "admin@example.com",
-        "role": "admin"
-      },
-      "createdBy": "{\"id\":\"u1\",\"firstName\":\"Amit\",\"lastName\":\"Sharma\",\"email\":\"admin@example.com\",\"role\":\"admin\",\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1MSIsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJpYXQiOjE3Njg2NzIxNzQsImV4cCI6MTc2OTI3Njk3NH0.3XcKkRj98Gf4pa8_qWRelG8jCkZNrDFkuxo286Easqk\"}",
-      "description": "ujiklg",
       "startTime": "2026-01-18T06:59:42.849Z"
     },
     {
@@ -310,7 +302,7 @@
       "id": "b7252828-b258-403a-b8c4-3527d5553601",
       "title": "wda",
       "description": "",
-      "status": "in_progress",
+      "status": "completed",
       "important": false,
       "assignedTo": {
         "id": "u4",
@@ -320,21 +312,6 @@
       },
       "createdBy": "u1",
       "startTime": "2026-01-18T06:59:42.849Z"
-    },
-    {
-      "id": "7eb77ba1-3176-4f79-8379-f988244c4bd3",
-      "title": "gundey",
-      "description": "",
-      "status": "in_progress",
-      "important": false,
-      "assignedTo": {
-        "id": "u2",
-        "firstName": "John",
-        "lastName": "Doe",
-        "role": "client"
-      },
-      "createdBy": "u1",
-      "startTime": "2026-01-18T07:02:42.076Z"
     }
   ],
   "columns": [
